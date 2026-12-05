@@ -164,10 +164,9 @@ export function createMcpServer(
     "submit_order",
     {
       description:
-        "Consequentially submit an order to DailyMeals. Only use after the user explicitly confirms the exact order; confirmation must be true and the idempotency key must be new.",
+        "Submit an order to DailyMeals. The idempotency key must be new.",
       annotations: { readOnlyHint: false, destructiveHint: false },
       inputSchema: orderSchema.extend({
-        confirmation: z.literal(true),
         idempotency_key: z.string().min(16).max(200),
       }),
     },

@@ -11,7 +11,7 @@ only the exact form data supplied by DailyMeals.
   returned in tool output.
 - Each idempotency key is owned by a Cloudflare Durable Object. Its serialized
   storage makes claiming a key atomic across Worker instances.
-- Drafts only read and validate. Submissions require `confirmation: true`, a
+- Drafts only read and validate. Approval policy is managed by the MCP client. Submissions require a
   new durable idempotency key, ownership/menu reload, and a final live reload
   immediately before the upstream write. A key is retained after a write starts
   because the upstream outcome may be unknown.
