@@ -58,7 +58,8 @@ export class DailyMealsAdapter {
         `DailyMeals returned HTTP ${response.status}.`,
       );
 
-    const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
+    const contentType =
+      response.headers.get("content-type")?.toLowerCase() ?? "";
     if (contentType.includes("text/html")) {
       const html = await response.clone().text();
       if (/<title[^>]*>\s*Требуется вход\s*<\/title>/i.test(html))

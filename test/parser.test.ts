@@ -254,7 +254,10 @@ test("paginates historical deliveries using observed links and skips page zero",
   globalThis.fetch = async (input) => {
     const url = new URL(input.toString());
     requested.push(`${url.pathname}${url.search}`);
-    if (url.pathname === "/user-deliveries" && url.searchParams.get("page") === "2")
+    if (
+      url.pathname === "/user-deliveries" &&
+      url.searchParams.get("page") === "2"
+    )
       return new Response(
         deliveriesTable(
           deliveryRow({
@@ -300,8 +303,14 @@ test("paginates historical deliveries using observed links and skips page zero",
       orders.map((order) => order.deliveryId),
       [736, 722],
     );
-    assert.equal(requested.some((path) => path.includes("page=0")), false);
-    assert.equal(requested.some((path) => path.includes("page=2")), true);
+    assert.equal(
+      requested.some((path) => path.includes("page=0")),
+      false,
+    );
+    assert.equal(
+      requested.some((path) => path.includes("page=2")),
+      true,
+    );
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -356,15 +365,12 @@ test("submits the exact fields as browser-style multipart form data", async () =
         ["selected_delivery_time_array[]", ["9", "10"]],
       ]),
     );
+    assert.equal(new Headers(captured?.headers).has("content-type"), false);
     assert.ok(captured?.body instanceof FormData);
-    assert.equal(
-      new Headers(captured?.headers).has("content-type"),
-      false,
-    );
-    assert.deepEqual(
-      (captured?.body as FormData).getAll("selected_delivery_time_array[]"),
-      ["9", "10"],
-    );
+    assert.deepEqual(captured.body.getAll("selected_delivery_time_array[]"), [
+      "9",
+      "10",
+    ]);
   } finally {
     globalThis.fetch = originalFetch;
   }

@@ -1,4 +1,5 @@
 import * as cheerio from "cheerio";
+import type { AnyNode } from "domhandler";
 import { DailyMealsError } from "./errors.js";
 import type {
   Delivery,
@@ -190,7 +191,9 @@ export function parseOrderPage(
     );
 
   const deliveryTimeOptions = readDeliveryTimeOptions($);
-  const deliveryTimes = unique(deliveryTimeOptions.map((option) => option.value));
+  const deliveryTimes = unique(
+    deliveryTimeOptions.map((option) => option.value),
+  );
   const selectedDeliveryTimes = [
     ...(form.get("selected_delivery_time_array[]") ?? []),
     ...(form.get("selected_delivery_time_array") ?? []),
@@ -221,9 +224,7 @@ export function parseOrderPage(
     const quantityValues = card
       .find("select[name]")
       .filter((__, select) =>
-        /^dish_order\[[^\]]+\]\[quantity\]$/.test(
-          $(select).attr("name") ?? "",
-        ),
+        /^dish_order\[[^\]]+\]\[quantity\]$/.test($(select).attr("name") ?? ""),
       )
       .first()
       .find("option")
@@ -368,12 +369,11 @@ export function parseOrderConfirmation(html: string): HistoricalOrderItem[] {
   return items;
 }
 
-function readTextOrValue(
-  card: cheerio.Cheerio<unknown>,
-  selector: string,
-) {
+function readTextOrValue(card: cheerio.Cheerio<AnyNode>, selector: string) {
   const element = card.find(selector).first();
-  return normalizeText(element.text()) || element.val()?.toString().trim() || "";
+  return (
+    normalizeText(element.text()) || element.val()?.toString().trim() || ""
+  );
 }
 
 function isMenuCardControl(name: string) {
@@ -387,7 +387,7 @@ function isMenuCardControl(name: string) {
 
 function addSuccessfulControl(
   form: Map<string, string[]>,
-  control: cheerio.Cheerio<unknown>,
+  control: cheerio.Cheerio<AnyNode>,
   name: string,
 ) {
   const values = form.get(name) ?? [];
@@ -396,7 +396,7 @@ function addSuccessfulControl(
 }
 
 function collectSuccessfulControlValues(
-  control: cheerio.Cheerio<unknown>,
+  control: cheerio.Cheerio<AnyNode>,
   values: string[],
 ) {
   if (control.is(":disabled")) return;
@@ -411,7 +411,9 @@ function collectSuccessfulControlValues(
 function readDeliveryTimeOptions($: cheerio.CheerioAPI) {
   const byValue = new Map<string, { value: string; label: string }>();
   $("[name]")
-    .filter((_, element) => deliveryTimeNames.has($(element).attr("name") ?? ""))
+    .filter((_, element) =>
+      deliveryTimeNames.has($(element).attr("name") ?? ""),
+    )
     .each((_, element) => {
       const control = $(element);
       if (control.is("select")) {
@@ -435,7 +437,7 @@ function readDeliveryTimeOptions($: cheerio.CheerioAPI) {
 
 function controlLabel(
   $: cheerio.CheerioAPI,
-  control: cheerio.Cheerio<unknown>,
+  control: cheerio.Cheerio<AnyNode>,
 ) {
   const id = control.attr("id");
   if (id) {
